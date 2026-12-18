@@ -1,3 +1,70 @@
+# QR Code Manager — Django PWA
+
+An Arabic (RTL) progressive web app for registering QR codes and verifying them later by camera scan or manual entry. It was built for a simple, practical problem: keep a small registry of known QR codes (each with a number, optional name, and description) and be able to check in seconds whether a scanned code is in that registry, with basic statistics on how many codes were registered today, this week, and this month.
+
+> The original Arabic documentation is preserved in full below the English section.
+
+## Features
+
+- **QR registry CRUD** through a Django REST Framework viewset: list, create, retrieve, update, and delete records.
+- **Duplicate protection:** creating a record with an already-registered number is rejected with HTTP 400.
+- **Verification endpoint:** given scanned content, the backend first matches the raw content exactly, then falls back to extracting the longest number from the content and matching by number.
+- **Statistics endpoint:** total codes, plus counts created today, in the last 7 days, and in the last 30 days.
+- **Camera scanning and manual entry** in the web UI (scanner, app, and PWA scripts under `static/js/`).
+- **Installable PWA:** web app manifest, service worker, and icons in 8 sizes (72–512 px).
+- **Arabic RTL interface** served from a single Django template.
+
+## Stack
+
+- Python · Django 5.2 · Django REST Framework
+- SQLite (default development database)
+- Vanilla JavaScript, HTML, and CSS (no frontend framework)
+
+## Run locally
+
+There is no `requirements.txt` in this repository yet, so install the packages directly:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install django djangorestframework django-cors-headers
+python manage.py migrate
+python manage.py runserver
+```
+
+Then open <http://localhost:8000>. Camera access requires `localhost` or HTTPS in production.
+
+## API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/qrcodes/` | List registered QR codes |
+| POST | `/api/qrcodes/` | Register a new QR code (duplicate numbers are rejected) |
+| GET / PUT / PATCH / DELETE | `/api/qrcodes/{id}/` | Retrieve, update, or delete one record |
+| POST | `/api/qrcodes/verify/` | Verify scanned content against the registry |
+| GET | `/api/qrcodes/stats/` | Total / today / last 7 days / last 30 days counts |
+
+## Project structure
+
+```
+qr_project/     Django project settings and root URLs
+qr_manager/     App: models, DRF viewset, serializers, URLs, migrations
+templates/      Single-page Arabic RTL interface (index.html)
+static/         CSS, JS (app / scanner / PWA), icons, manifest, service worker
+manage.py
+```
+
+## Known limitations
+
+- `qr_manager/tests.py` is still the Django placeholder — there are no automated tests yet.
+- No authentication or permission classes are configured on the API viewset; add them before any public deployment.
+- SQLite is a development default, not a production database choice.
+- No `LICENSE` file is present in the repository root.
+
+---
+
+# التوثيق العربي الأصلي
+
 # نظام إدارة رموز QR - Django PWA
 
 تطبيق ويب تقدمي (PWA) لإدارة رموز QR مبني بـ Django مع واجهة أمامية حديثة ومتجاوبة.
